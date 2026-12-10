@@ -1,0 +1,1163 @@
+/* ==========================================================================
+   NYC Rat Sightings Dashboard - "New York City" theme
+   Light: "Subway Tile"   ·   Dark: "Subway at Night"
+   Font: Figtree. Palette inspired by Liberty patina, yellow cabs and subway lines.
+   ========================================================================== */
+
+/* ---------- Tokens: light ("Subway Tile") ---------- */
+:root {
+  color-scheme: light;
+
+  /* NYC palette */
+  --ink: #16181D;
+  --tile: #F6F4EF;
+  --card: #FFFFFF;
+  --liberty: #4F9D8F;
+  --liberty-deep: #2E6B62;
+  --liberty-light: #CFE7E1;
+  --taxi: #F7B500;
+  --subway-red: #EE352E;
+  --subway-orange: #FF6319;
+  --subway-blue: #0039A6;
+  --subway-green: #00933C;
+  --subway-purple: #B933AD;
+  --brownstone: #8C5A3C;
+  --muted: #6B6F76;
+
+  /* Semantic roles */
+  --text: var(--ink);
+  --header-bg: #16181D;
+  --header-sub: #C9CCD2;
+  --liberty-text: var(--liberty-deep);
+  --border: rgba(22, 24, 29, 0.09);
+  --border-strong: rgba(22, 24, 29, 0.18);
+  --surface-muted: #F1EFE9;
+  --tile-line: rgba(22, 24, 29, 0.045);
+  --shadow-card: 0 1px 2px rgba(22, 24, 29, 0.05), 0 3px 10px rgba(22, 24, 29, 0.05);
+  --shadow-float: 0 6px 18px rgba(22, 24, 29, 0.14);
+  --badge-bg: #FFE9DE;
+  --badge-text: #B23F0A;
+  --station-fill: #FFFFFF;
+  --overlay: rgba(255, 255, 255, 0.86);
+  --focus: var(--subway-blue);
+
+  /* Spacing (4/8 rhythm, fluid between 1366×768 and 1920×1080) */
+  --gap: clamp(8px, 0.55vw + 0.3vh, 14px);
+  --pad: clamp(8px, 0.55vw + 0.3vh, 14px);
+  --side: clamp(10px, 0.9vw + 0.2vh, 22px);
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Type scale */
+  --fs-xs: clamp(10.5px, 0.6vw + 0.2vh, 12.5px);
+  --fs-sm: clamp(11.5px, 0.66vw + 0.22vh, 13.5px);
+  --fs-md: clamp(12.5px, 0.74vw + 0.26vh, 15px);
+  --fs-lg: clamp(14px, 0.85vw + 0.3vh, 18px);
+  --fs-kpi: clamp(20px, 1.25vw + 0.75vh, 32px);
+  --fs-title: clamp(18px, 1.05vw + 0.6vh, 27px);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-med: 220ms;
+}
+
+/* ---------- Tokens: dark ("Subway at Night") ---------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --tile: #0F1115;
+  --card: #1A1D23;
+  --ink: #F2F0EA;
+  --muted: #9AA0A8;
+
+  --header-bg: #000000;
+  --header-sub: #B4B8BF;
+  --liberty-text: #7CC3B5;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --surface-muted: #23272E;
+  --tile-line: rgba(255, 255, 255, 0.022);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 3px 12px rgba(0, 0, 0, 0.25);
+  --shadow-float: 0 8px 22px rgba(0, 0, 0, 0.5);
+  --badge-bg: rgba(255, 99, 25, 0.16);
+  --badge-text: #FF9A6B;
+  --station-fill: #1A1D23;
+  --overlay: rgba(15, 17, 21, 0.86);
+  --focus: var(--taxi);
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  overflow: hidden;
+  font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  color: var(--text);
+  /* Subtle white subway tile grid (running bond feel via 2:1 tiles) */
+  background-color: var(--tile);
+  background-image:
+    linear-gradient(var(--tile-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tile-line) 1px, transparent 1px);
+  background-size: 44px 22px;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--dur-med) var(--ease-out), color var(--dur-med) var(--ease-out);
+}
+
+h1, h2, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+button { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Lucide icons */
+svg.lucide {
+  width: 1em;
+  height: 1em;
+  stroke-width: 2.2;
+  flex-shrink: 0;
+}
+
+/* ---------- App grid ---------- */
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr); /* never grow wider than the viewport */
+  gap: var(--gap);
+  padding-bottom: calc(var(--gap) * 0.5);
+}
+
+.app > :not(.header) { margin-inline: var(--side); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transition: background-color var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out);
+}
+
+/* ---------- Line bullets (round colored circles with a white letter / icon) ---------- */
+.bullet {
+  --size: 34px;
+  width: var(--size);
+  height: var(--size);
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: calc(var(--size) * 0.5);
+  line-height: 1;
+  background: var(--ink);
+}
+
+.bullet svg.lucide { width: 52%; height: 52%; }
+
+.bullet--sm { --size: 20px; font-size: 11.5px; }
+.bullet--md { --size: 34px; }
+.bullet--lg { --size: clamp(32px, 1.6vw + 0.6vh, 42px); }
+
+.bullet--taxi   { background: var(--taxi); color: #16181D; }
+.bullet--green  { background: var(--subway-green); }
+.bullet--orange { background: var(--subway-orange); }
+.bullet--red    { background: var(--subway-red); }
+.bullet--blue   { background: var(--subway-blue); }
+.bullet--purple { background: var(--subway-purple); }
+.bullet--ink    { background: #16181D; color: var(--taxi); }
+
+button.bullet {
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+button.bullet:hover { filter: brightness(1.08); box-shadow: 0 0 0 3px rgba(247, 181, 0, 0.35); }
+button.bullet:active { transform: scale(0.94); }
+
+/* ---------- Header: station sign ---------- */
+.header {
+  position: relative;
+  background: var(--header-bg);
+  color: #FFFFFF;
+}
+
+.header__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4, 16px);
+  padding: clamp(8px, 0.5vw + 0.4vh, 14px) var(--side);
+  overflow: hidden;
+}
+
+.header__skyline {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(62%, 820px);
+  height: 92%;
+  fill: #FFFFFF;
+  opacity: 0.07;
+  pointer-events: none;
+}
+
+.header__brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.header__title {
+  font-size: var(--fs-title);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header__subtitle {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--header-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header__actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.header__actions { min-width: 0; flex-shrink: 1; }
+
+/* Filter dropdowns (on the black station-sign header) */
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.dd {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 8px 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.dd:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.5); }
+.dd:focus-within { outline: 2.5px solid var(--taxi); outline-offset: 2px; }
+
+.dd__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--header-sub);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dd select {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  padding: 5px 16px 5px 0;
+  margin-right: -14px; /* the chevron sits on top of the select's right padding */
+  max-width: 150px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.dd--wide select { max-width: 210px; }
+
+/* The open list uses the dark header colors in both themes */
+.dd select option,
+.dd select optgroup {
+  background: #1A1D23;
+  color: #F2F0EA;
+  font-weight: 500;
+}
+.dd select optgroup { font-weight: 700; color: #F7B500; }
+
+.dd__chev {
+  font-size: 14px;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* A dropdown with an active (non-default) value turns taxi yellow */
+.dd.is-set {
+  background: var(--taxi);
+  border-color: var(--taxi);
+  color: #16181D;
+}
+.dd.is-set:hover { background: #FFC933; border-color: #FFC933; }
+.dd.is-set .dd__label { color: rgba(22, 24, 29, 0.7); }
+.dd.is-set select { color-scheme: dark; }
+
+.dd .dot { margin-right: -2px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: #FFFFFF;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.chip:hover { background: rgba(255, 255, 255, 0.14); }
+.chip[hidden] { display: none; }
+.chip svg.lucide { font-size: 13px; }
+
+.dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85); }
+
+/* Theme toggle: round bullet with sun / moon */
+.bullet--toggle {
+  background: #FFFFFF;
+  color: #16181D;
+}
+.bullet--toggle .icon-sun { display: none; }
+[data-theme="dark"] .bullet--toggle { background: var(--taxi); }
+[data-theme="dark"] .bullet--toggle .icon-sun { display: block; }
+[data-theme="dark"] .bullet--toggle .icon-moon { display: none; }
+
+/* Info button: Liberty patina bullet */
+.bullet--info {
+  background: var(--liberty);
+  color: #FFFFFF;
+}
+
+/* ---------- About / credits pop-up ---------- */
+dialog.about {
+  width: min(380px, calc(100vw - 32px));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+dialog.about[open] { animation: about-in 220ms var(--ease-out); }
+
+/* Page behind the pop-up: blurred, with a transparent dark wash */
+dialog.about::backdrop {
+  background: rgba(15, 17, 21, 0.42);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+@keyframes about-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.about__inner { position: relative; }
+
+.about__body { padding: 20px 24px 22px; }
+
+.about__eyebrow {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--liberty-text);
+}
+
+.about__title {
+  margin: 2px 0 12px;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.about__list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+.about__list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.about__list .bullet { --size: 30px; }
+.about__name { flex: 1; min-width: 0; }
+
+/* LinkedIn profile link at the end of each row */
+.about__link {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--muted);
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.about__link svg { width: 18px; height: 18px; }
+.about__link:hover { background: var(--surface-muted); color: var(--liberty-deep); }
+[data-theme="dark"] .about__link:hover { color: var(--liberty); }
+
+.about__close {
+  position: absolute;
+  top: 20px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.about__close:hover { background: var(--surface-muted); color: var(--text); }
+
+/* Thin white rule like a station sign */
+.header__rule {
+  height: 2px;
+  margin: 0 var(--side) 5px;
+  background: #FFFFFF;
+  opacity: 0.9;
+}
+
+/* Taxi checker stripe */
+.checker {
+  height: 10px;
+  background:
+    conic-gradient(#16181D 25%, var(--taxi) 0 50%, #16181D 0 75%, var(--taxi) 0) 0 0 / 10px 10px;
+}
+
+/* ---------- KPI row ---------- */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.45fr);
+  gap: var(--gap);
+}
+
+.kpi {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(var(--pad) * 0.9) calc(var(--pad) * 1.15);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.kpi .bullet { --size: clamp(30px, 1.5vw + 0.6vh, 40px); }
+
+.kpi__body { display: block; min-width: 0; }
+.kpi__body > span { display: block; }
+
+/* Clickable KPI cards */
+.kpi--action {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+.kpi--action:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); border-color: var(--border-strong); }
+.kpi--action:active { transform: translateY(0); }
+.kpi--taxi.kpi--action:hover { border-color: #16181D; }
+
+.kpi__go {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 15px;
+  opacity: 0;
+  color: var(--muted);
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.kpi--taxi .kpi__go { right: 22px; color: #16181D; }
+.kpi--action:hover .kpi__go,
+.kpi--action:focus-visible .kpi__go { opacity: 0.85; }
+
+.kpi__label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi__hint {
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.85;
+}
+
+.kpi__value {
+  font-size: var(--fs-kpi);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi__value--text {
+  font-size: calc(var(--fs-kpi) * 0.74);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpi__caption {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Standout taxi-yellow card (same in both themes) */
+.kpi--taxi {
+  background: var(--taxi);
+  border-color: #D99F00;
+  color: #16181D;
+}
+.kpi--taxi .kpi__label,
+.kpi--taxi .kpi__caption { color: rgba(22, 24, 29, 0.78); }
+.kpi--taxi::after {
+  /* small checker corner, like the side of a cab */
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: conic-gradient(#16181D 25%, transparent 0 50%, #16181D 0 75%, transparent 0) 0 0 / 14px 14px;
+  opacity: 0.85;
+}
+
+/* ---------- Main area ---------- */
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.section-title__sub {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.section-title__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Map card (Liberty patina frame) ---------- */
+.map-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid var(--liberty);
+}
+
+.map-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: calc(var(--pad) * 0.7) var(--pad);
+  border-bottom: 1px solid var(--border);
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.segmented__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  padding: 5px 13px;
+  min-height: 30px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.segmented__btn svg.lucide { font-size: 14px; }
+.segmented__btn:hover { color: var(--text); }
+
+.segmented__btn.is-active {
+  background: var(--taxi);
+  color: #16181D;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(22, 24, 29, 0.18);
+}
+
+.map-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-muted);
+}
+
+.map-status {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--overlay);
+  color: var(--muted);
+  font-size: var(--fs-md);
+  text-align: center;
+  padding: 24px;
+  transition: opacity var(--dur-med) var(--ease-out);
+}
+
+.map-status.is-hidden { opacity: 0; pointer-events: none; }
+.map-status.is-error .spinner { display: none; }
+.map-status.is-error p { color: var(--subway-red); font-weight: 600; max-width: 48ch; }
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 4px solid rgba(247, 181, 0, 0.3);
+  border-top-color: var(--taxi);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Timeline drawn as a subway line ---------- */
+.timeline {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1vw, 18px);
+  padding: calc(var(--pad) * 0.55) var(--pad) calc(var(--pad) * 0.5);
+  border-top: 1px solid var(--border);
+  transition: opacity var(--dur-med) var(--ease-out);
+}
+
+.timeline.is-disabled { opacity: 0.4; }
+.timeline.is-disabled * { pointer-events: none; }
+
+.play-btn .icon-pause { display: none; }
+.play-btn.is-playing .icon-play { display: none; }
+.play-btn.is-playing .icon-pause { display: block; }
+.play-btn svg.lucide { fill: currentColor; }
+
+.line {
+  --dot-zone: 26px;
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  min-width: 0;
+}
+
+/* the track */
+.line::before {
+  content: "";
+  position: absolute;
+  left: calc(100% / 16);
+  right: calc(100% / 16);
+  top: calc(var(--dot-zone) / 2 - 3px);
+  height: 6px;
+  border-radius: 3px;
+  background: var(--subway-green);
+}
+
+.station {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  border: 0;
+  background: none;
+  padding: 0 0 1px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+
+.station__zone {
+  height: var(--dot-zone);
+  display: grid;
+  place-items: center;
+}
+
+.station__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--station-fill);
+  border: 3px solid var(--ink);
+  transition: width var(--dur-fast) var(--ease-out), height var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.station__label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.station:hover .station__dot { background: var(--liberty-light); }
+.station:hover .station__label { color: var(--text); }
+
+.station.is-active .station__dot {
+  width: 24px;
+  height: 24px;
+  background: var(--taxi);
+  border: 4px solid var(--ink);
+  box-shadow: 0 0 0 3px var(--card);
+}
+
+.station.is-active .station__label {
+  color: var(--text);
+  font-weight: 800;
+  font-size: var(--fs-sm);
+}
+
+/* When "All years" is active every station is lit */
+.line.all-lit .station__dot { background: var(--taxi); }
+
+/* 2017 is a partial year: half-filled station */
+.station--partial .station__dot {
+  background: linear-gradient(90deg, var(--ink) 0 50%, var(--station-fill) 50% 100%);
+}
+.station--partial.is-active .station__dot,
+.line.all-lit .station--partial .station__dot {
+  background: linear-gradient(90deg, var(--ink) 0 50%, var(--taxi) 50% 100%);
+}
+
+/* "All years" terminal stop */
+.terminal {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 2px solid var(--border-strong);
+  background: var(--card);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  padding: 5px 13px 5px 8px;
+  min-height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+}
+
+.terminal__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--station-fill);
+}
+
+.terminal:hover { border-color: var(--taxi); }
+
+.terminal.is-active {
+  background: var(--taxi);
+  border-color: #16181D;
+  color: #16181D;
+}
+
+.terminal.is-active .terminal__dot {
+  border-color: #16181D;
+  background: #16181D;
+}
+
+/* ---------- Charts column ---------- */
+.charts {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+  min-width: 0;
+}
+
+.chart-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: calc(var(--pad) * 0.8) var(--pad) calc(var(--pad) * 0.55);
+}
+
+.chart-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  min-width: 0;
+}
+
+.chart-card__note {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.chart-card__note[hidden] { display: none; }
+
+.swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+.swatch--partial {
+  background: repeating-linear-gradient(45deg, var(--liberty) 0 2px, transparent 2px 4px);
+  border: 1px dashed var(--liberty);
+}
+
+.badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--badge-text);
+  background: var(--badge-bg);
+  border-radius: 999px;
+  padding: 3px 9px;
+  white-space: nowrap;
+}
+
+.link-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--card);
+  padding: 3px 10px;
+  min-height: 26px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--liberty-text);
+  cursor: pointer;
+  border-radius: 999px;
+  transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.link-btn:hover { border-color: var(--liberty); background: var(--surface-muted); }
+.link-btn[hidden] { display: none; }
+
+.chart-box {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.chart-box canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Leaflet overrides ---------- */
+.leaflet-container {
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  background: var(--surface-muted);
+}
+
+.leaflet-bar {
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  background: var(--card);
+  color: var(--text);
+  border-bottom-color: var(--border);
+}
+
+.leaflet-bar a:hover { background: var(--surface-muted); }
+
+.leaflet-control-attribution {
+  font-size: 10px;
+  background: var(--overlay) !important;
+  color: var(--muted);
+}
+
+.leaflet-control-attribution a { color: var(--liberty-text); }
+
+/* Heat canvas sits above the polygons; let pointer events reach the polygons */
+.leaflet-heatmap-layer { pointer-events: none; }
+
+.map-legend {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--liberty);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  padding: 8px 11px 9px;
+  color: var(--text);
+  min-width: 158px;
+  line-height: 1.3;
+}
+
+.map-legend__title {
+  font-weight: 800;
+  font-size: var(--fs-sm);
+  color: var(--liberty-text);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.map-legend__sub {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.map-legend__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 0;
+}
+
+.map-legend__swatch {
+  width: 20px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.map-legend__gradient {
+  height: 10px;
+  border-radius: 999px;
+  margin: 4px 0 2px;
+  border: 1px solid var(--border);
+}
+
+.map-legend__scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.map-legend__filter {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  background: var(--taxi);
+  color: #16181D;
+}
+
+.map-legend__sep {
+  height: 1px;
+  background: var(--border);
+  margin: 5px 0 4px;
+}
+
+.leaflet-tooltip.nta-tooltip {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--tt-accent, var(--liberty));
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  color: var(--text);
+  padding: 8px 11px;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+
+.leaflet-tooltip.nta-tooltip::before { display: none; }
+
+.tt__name { font-weight: 800; font-size: var(--fs-md); }
+.tt__boro { display: flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 500; margin-bottom: 5px; }
+.tt__boro i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.tt__row { display: flex; justify-content: space-between; gap: 18px; font-variant-numeric: tabular-nums; }
+.tt__row span:first-child { color: var(--muted); }
+.tt__row span:last-child { font-weight: 700; }
+.tt__note { margin-top: 4px; font-size: var(--fs-xs); color: var(--muted); font-style: italic; }
+.tt__hint { margin-top: 5px; font-size: var(--fs-xs); font-weight: 600; color: var(--liberty-text); }
+
+/* ---------- Constrained viewports ---------- */
+@media (max-height: 700px) {
+  .header__subtitle,
+  .kpi__caption { display: none; }
+}
+
+/* Narrower screens: the option text ("All boroughs", "2014", …) already says what each
+   dropdown is, so the visible label is hidden but kept for screen readers. */
+@media (max-width: 1600px) {
+  .dd__label {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .dd--wide select { max-width: 180px; }
+}
+
+@media (max-width: 1280px) {
+  .dd select { max-width: 110px; }
+  .dd--wide select { max-width: 140px; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

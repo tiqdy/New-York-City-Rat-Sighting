@@ -1,0 +1,12 @@
+# Raw data & QGIS working files
+Rat_Sightings.csv
+*.gpkg
+*.gpkg-shm
+*.gpkg-wal
+2020_Neighborhood_Tabulation_Areas*.geojson
+animation/
+
+# Large outputs not used by the website
+output/rat_points.geojson
+output/rat_clean.csv
+output/*.qmd

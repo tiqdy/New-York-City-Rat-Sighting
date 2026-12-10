@@ -1,0 +1,13 @@
+month,month_name,season,total,avg_per_year
+1,Jan,Winter,4551,650.1
+2,Feb,Winter,4385,626.4
+3,Mar,Spring,6300,900.0
+4,Apr,Spring,7171,1024.4
+5,May,Spring,8986,1283.7
+6,Jun,Summer,9362,1337.4
+7,Jul,Summer,9714,1387.7
+8,Aug,Summer,9562,1366.0
+9,Sep,Fall,8747,1249.6
+10,Oct,Fall,7838,1119.7
+11,Nov,Fall,5416,773.7
+12,Dec,Winter,4863,694.7

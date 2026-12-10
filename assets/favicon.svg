@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Statue of Liberty</title>
+  <!-- Patina tile -->
+  <rect width="64" height="64" rx="14" fill="#2E6B62"/>
+  <!-- Torch flame (taxi yellow) -->
+  <path d="M21.5 1.8C24.8 4.8 24.8 7.9 21.5 8.3C18.2 7.9 18.2 4.8 21.5 1.8Z" fill="#F7B500"/>
+  <!-- Statue silhouette (light patina) -->
+  <g fill="#CFE7E1">
+    <!-- torch cup and raised arm -->
+    <path d="M18.8 8.6H24.2L23.2 11.6H19.8Z"/>
+    <path d="M19.9 11.4L23.1 11L30 27.2L26.6 28.4Z"/>
+    <!-- head and crown rays -->
+    <circle cx="32" cy="21" r="4.2"/>
+    <path d="M32 11.5L32.9 17.6H31.1Z"/>
+    <path d="M37.6 13.2L34.7 18.7L33.2 17.7Z"/>
+    <path d="M26.4 13.2L30.8 17.7L29.3 18.7Z"/>
+    <path d="M41 17.6L35.5 20.6L34.9 19Z"/>
+    <path d="M23 17.6L29.1 19L28.5 20.6Z"/>
+    <!-- neck, robe and tablet -->
+    <rect x="30.4" y="24" width="3.2" height="3.6"/>
+    <path d="M26.8 27H37.2L39.6 38L38.6 49L40.2 53H23.8L25.4 49L24.4 38Z"/>
+    <path d="M37.2 29.8L42.6 30.9L41.6 41.4L36.2 40.3Z"/>
+    <!-- pedestal -->
+    <rect x="21" y="53" width="22" height="4"/>
+    <rect x="17" y="57" width="30" height="4.5" rx="1"/>
+  </g>
+</svg>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NYC Rat Sightings Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <meta name="description" content="Spatial and temporal patterns of 311 rat sighting reports in New York City, January 2010 - September 2017." />
+
+  <!-- Apply the saved / system theme before first paint to avoid a flash -->
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem("nyc-rats-theme"); } catch (e) { /* storage unavailable */ }
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+
+  <!-- Font: Figtree -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ===== Header: station sign ===== -->
+    <header class="header">
+      <div class="header__bar">
+        <!-- Generic skyline silhouette (decorative) -->
+        <svg class="header__skyline" viewBox="0 0 600 60" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
+          <path d="M0 60V44h14V36h10v8h8V30h12v-6h4v6h10v30h6V40h12v-8h6v-6h2v6h6v28h8V22h4V10h2V2h2v8h2v12h4v38h10V34h16v26h6V18h10v-6h6v6h10v42h8V38h12v-6h8v28h6V26h4v-8h2v-6h2v6h2v8h4v34h10V42h14v18h8V30h10v-4h10v4h6v30h6V46h12v14h8V20h4l6-8 6 8h4v40h10V36h8v-6h10v30h8V40h12v20h6V28h14v32h8V44h10v16h8V34h6v-6h4v-4h2v4h4v6h6v26h10V48h10v12h8V38h12v22h6V30h10v30h6V42h14v18h10V46h8v14h8V36h10v24h6V44h12v16Z"/>
+        </svg>
+
+        <div class="header__brand">
+          <span class="bullet bullet--lg bullet--taxi" aria-hidden="true"><i data-lucide="rat"></i></span>
+          <div class="header__titles">
+            <h1 class="header__title">NYC Rat Sightings Dashboard</h1>
+            <p class="header__subtitle">Spatial and temporal patterns of 311 rat sighting reports, January 2010 - September 2017</p>
+          </div>
+        </div>
+
+        <div class="header__actions">
+          <!-- Filters: dropdown menus (options are filled in by app.js) -->
+          <div class="filters" id="filters" role="group" aria-label="Filters">
+            <label class="dd" id="dd-borough">
+              <span class="dd__label">Borough</span>
+              <select id="f-borough"></select>
+              <i data-lucide="chevron-down" class="dd__chev"></i>
+            </label>
+            <label class="dd dd--wide" id="dd-nta">
+              <span class="dd__label">Neighborhood</span>
+              <select id="f-nta"></select>
+              <i data-lucide="chevron-down" class="dd__chev"></i>
+            </label>
+            <label class="dd" id="dd-year">
+              <span class="dd__label">Year</span>
+              <select id="f-year"></select>
+              <i data-lucide="chevron-down" class="dd__chev"></i>
+            </label>
+            <label class="dd" id="dd-month">
+              <span class="dd__label">Month</span>
+              <select id="f-month"></select>
+              <i data-lucide="chevron-down" class="dd__chev"></i>
+            </label>
+            <button type="button" class="chip chip--reset" id="f-reset" hidden title="Clear all filters">
+              <i data-lucide="rotate-ccw"></i><span class="chip__text">Reset</span>
+            </button>
+          </div>
+          <p class="sr-only" id="filter-live" aria-live="polite"></p>
+          <button type="button" class="bullet bullet--lg bullet--info" id="info-btn" aria-haspopup="dialog" aria-controls="about-dialog" aria-label="About this dashboard" title="About this dashboard">
+            <i data-lucide="info"></i>
+          </button>
+          <button type="button" class="bullet bullet--lg bullet--toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+            <i data-lucide="moon" class="icon-moon"></i>
+            <i data-lucide="sun" class="icon-sun"></i>
+          </button>
+        </div>
+      </div>
+      <div class="header__rule" aria-hidden="true"></div>
+      <div class="checker" aria-hidden="true"></div>
+    </header>
+
+    <!-- ===== KPI cards ===== -->
+    <section class="kpis" aria-label="Key figures">
+      <h2 class="sr-only">Key figures</h2>
+
+      <!-- All KPIs follow the active filters (place, year, month). Cards 2-5 are clickable. -->
+      <article class="card kpi">
+        <span class="bullet bullet--blue" aria-hidden="true"><i data-lucide="file-text"></i></span>
+        <span class="kpi__body">
+          <span class="kpi__label" id="kpi-total-label">Total reports</span>
+          <span class="kpi__value" id="kpi-total">-</span>
+          <span class="kpi__caption" id="kpi-total-sub">&nbsp;</span>
+        </span>
+      </article>
+
+      <button type="button" class="card kpi kpi--taxi kpi--action" id="kpi-change-card">
+        <span class="bullet bullet--ink" aria-hidden="true"><i data-lucide="trending-up"></i></span>
+        <span class="kpi__body">
+          <span class="kpi__label" id="kpi-change-label">Change 2010 → 2016</span>
+          <span class="kpi__value" id="kpi-change">-</span>
+          <span class="kpi__caption" id="kpi-change-sub">&nbsp;</span>
+        </span>
+        <i data-lucide="arrow-up-right" class="kpi__go"></i>
+      </button>
+
+      <button type="button" class="card kpi kpi--action" id="kpi-peak-year-card">
+        <span class="bullet bullet--red" aria-hidden="true"><i data-lucide="calendar-days"></i></span>
+        <span class="kpi__body">
+          <span class="kpi__label">Peak year <span class="kpi__hint">full years</span></span>
+          <span class="kpi__value" id="kpi-peak-year">-</span>
+          <span class="kpi__caption" id="kpi-peak-year-sub">&nbsp;</span>
+        </span>
+        <i data-lucide="arrow-up-right" class="kpi__go"></i>
+      </button>
+
+      <button type="button" class="card kpi kpi--action" id="kpi-peak-month-card">
+        <span class="bullet bullet--orange" aria-hidden="true"><i data-lucide="sun"></i></span>
+        <span class="kpi__body">
+          <span class="kpi__label">Peak month <span class="kpi__hint" id="kpi-peak-month-hint">seasonal avg.</span></span>
+          <span class="kpi__value" id="kpi-peak-month">-</span>
+          <span class="kpi__caption" id="kpi-peak-month-sub">&nbsp;</span>
+        </span>
+        <i data-lucide="arrow-up-right" class="kpi__go"></i>
+      </button>
+
+      <button type="button" class="card kpi kpi--wide kpi--action" id="kpi-top-card">
+        <span class="bullet bullet--green" aria-hidden="true"><i data-lucide="building-2"></i></span>
+        <span class="kpi__body">
+          <span class="kpi__label"><span id="kpi-top-label">Top neighborhood</span> <span class="kpi__hint" id="kpi-top-hint">report count</span></span>
+          <span class="kpi__value kpi__value--text" id="kpi-top-nta">-</span>
+          <span class="kpi__caption" id="kpi-top-nta-sub">&nbsp;</span>
+        </span>
+        <i data-lucide="arrow-up-right" class="kpi__go"></i>
+      </button>
+    </section>
+
+    <!-- ===== Main: map + charts ===== -->
+    <main class="main">
+
+      <!-- Map card -->
+      <section class="card map-card" aria-labelledby="map-title">
+        <div class="map-card__head">
+          <h2 class="section-title" id="map-title">
+            <span class="bullet bullet--sm bullet--green" aria-hidden="true">M</span>
+            Rat reports by neighborhood
+          </h2>
+          <div class="segmented" role="group" aria-label="Map layer">
+            <button type="button" class="segmented__btn is-active" data-mode="density" aria-pressed="true">
+              <i data-lucide="map-pin"></i>Density
+            </button>
+            <button type="button" class="segmented__btn" data-mode="heatmap" aria-pressed="false">
+              <i data-lucide="flame"></i>Heatmap
+            </button>
+            <button type="button" class="segmented__btn" data-mode="change" aria-pressed="false">
+              <i data-lucide="arrow-up-down"></i>Change 2010→2016
+            </button>
+          </div>
+        </div>
+
+        <div class="map-wrap">
+          <div id="map" role="region" aria-label="Interactive map of New York City neighborhoods"></div>
+          <div class="map-status" id="map-status">
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="map-status-text">Loading data…</p>
+          </div>
+        </div>
+
+        <!-- Year control drawn as a subway line -->
+        <div class="timeline" id="timeline">
+          <button type="button" class="bullet bullet--md bullet--green play-btn" id="play-btn" aria-label="Play year animation" title="Play year animation">
+            <i data-lucide="play" class="icon-play"></i>
+            <i data-lucide="pause" class="icon-pause"></i>
+          </button>
+          <div class="line" id="stations" role="group" aria-label="Select year">
+            <!-- station buttons are rendered by app.js -->
+          </div>
+          <button type="button" class="terminal" id="all-years-btn" aria-pressed="true">
+            <span class="terminal__dot" aria-hidden="true"></span>
+            <span class="terminal__label">All years</span>
+          </button>
+          <span class="sr-only" id="year-live" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <!-- Charts column -->
+      <section class="charts" aria-label="Charts">
+        <article class="card chart-card">
+          <header class="chart-card__head">
+            <h2 class="section-title">
+              <span class="bullet bullet--sm bullet--orange" aria-hidden="true">1</span>
+              Yearly trend <span class="section-title__sub" id="chart1-sub">New York City</span>
+            </h2>
+            <span class="chart-card__note"><span class="swatch swatch--partial" aria-hidden="true"></span>2017 = Jan-Sep</span>
+          </header>
+          <div class="chart-box"><canvas id="chart-yearly" role="img" aria-label="Bar chart of rat sighting reports per year, 2010 to 2017"></canvas></div>
+        </article>
+
+        <article class="card chart-card">
+          <header class="chart-card__head">
+            <h2 class="section-title">
+              <span class="bullet bullet--sm bullet--orange" aria-hidden="true">2</span>
+              Seasonal pattern <span class="section-title__sub" id="chart2-sub">avg. reports / month</span>
+            </h2>
+            <span class="badge" id="season-badge"><i data-lucide="sun"></i><span id="season-badge-text">&nbsp;</span></span>
+          </header>
+          <div class="chart-box"><canvas id="chart-seasonal" role="img" aria-label="Bar chart of average reports per calendar month"></canvas></div>
+        </article>
+
+        <article class="card chart-card">
+          <header class="chart-card__head">
+            <h2 class="section-title">
+              <span class="bullet bullet--sm bullet--orange" aria-hidden="true">3</span>
+              <span class="section-title__text" id="chart3-title">Reports by borough</span>
+            </h2>
+            <button type="button" class="link-btn" id="reset-nta-btn" hidden>
+              <i data-lucide="undo-2"></i><span id="reset-nta-label">Show boroughs</span>
+            </button>
+            <span class="chart-card__note" id="chart3-hint"><i data-lucide="mouse-pointer-click"></i><span id="chart3-hint-text">Click a borough line</span></span>
+          </header>
+          <div class="chart-box"><canvas id="chart-nta" role="img" aria-label="Line chart of yearly reports per borough"></canvas></div>
+        </article>
+      </section>
+    </main>
+
+    <!-- ===== Footer ===== -->
+    <footer class="footer">
+      Source: NYC Open Data; 2020 Neighborhood Tabulation Areas. Analysis: QGIS + Python.
+    </footer>
+  </div>
+
+  <!-- ===== About / credits pop-up ===== -->
+  <dialog class="about" id="about-dialog" aria-labelledby="about-title">
+    <div class="about__inner">
+      <div class="checker" aria-hidden="true"></div>
+      <button type="button" class="about__close" id="about-close" aria-label="Close" title="Close">
+        <i data-lucide="x"></i>
+      </button>
+      <div class="about__body">
+        <p class="about__eyebrow">NYC Rat Sightings Dashboard</p>
+        <h2 class="about__title" id="about-title">Created by</h2>
+        <ul class="about__list">
+          <li><span class="bullet bullet--blue" aria-hidden="true">A</span><span class="about__name">Atiqah Zahra Pramudya</span><a class="about__link" href="https://www.linkedin.com/in/atiqahpramudya/" target="_blank" rel="noopener noreferrer" aria-label="Atiqah Zahra Pramudya on LinkedIn (opens in a new tab)" title="LinkedIn"><i data-lucide="linkedin"></i></a></li>
+          <li><span class="bullet bullet--green" aria-hidden="true">Z</span><span class="about__name">Zafira Zefina Zein</span><a class="about__link" href="https://www.linkedin.com/in/zafira-zefina-zein/" target="_blank" rel="noopener noreferrer" aria-label="Zafira Zefina Zein on LinkedIn (opens in a new tab)" title="LinkedIn"><i data-lucide="linkedin"></i></a></li>
+          <li><span class="bullet bullet--orange" aria-hidden="true">N</span><span class="about__name">Naura Khairina Kalila</span><a class="about__link" href="https://www.linkedin.com/in/naura-kalila-401435267/" target="_blank" rel="noopener noreferrer" aria-label="Naura Khairina Kalila on LinkedIn (opens in a new tab)" title="LinkedIn"><i data-lucide="linkedin"></i></a></li>
+          <li><span class="bullet bullet--purple" aria-hidden="true">C</span><span class="about__name">Celine Yovela</span><a class="about__link" href="https://www.linkedin.com/in/celine-yovela/" target="_blank" rel="noopener noreferrer" aria-label="Celine Yovela on LinkedIn (opens in a new tab)" title="LinkedIn"><i data-lucide="linkedin"></i></a></li>
+        </ul>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+  <script src="app.js"></script>
+</body>
+</html>
